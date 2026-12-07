@@ -14,15 +14,15 @@
     "icons:android": "node scripts/build-android-icons.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.3",
-    "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.5.3",
-    "@capacitor/haptics": "8.0.2",
-    "@capacitor/ios": "8.5.3",
-    "@capacitor/local-notifications": "8.3.1"
+    "@capacitor/android": "9.0.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.3",
+    "@capacitor/cli": "9.0.0",
     "esbuild": "0.28.2"
   }
 }
