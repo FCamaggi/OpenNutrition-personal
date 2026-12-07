@@ -8,7 +8,8 @@ keys).
 ## 1. Neon (free PostgreSQL)
 
 1. Create a project at neon.tech, PostgreSQL 17, in the region closest to your Render region
-   (every request goes to the database, so a different continent makes the app slow).
+   (every request goes to the database, so a different continent makes the app slow). Render has
+   no South American region: with Render in `virginia`, Neon's AWS US East 1 is the same place.
 2. In **Connect**, turn **Connection pooling off** and copy the connection string:
    `postgresql://USER:PASS@ep-....neon.tech/neondb?sslmode=require&channel_binding=require`.
    It can be pasted as is: `channel_binding` is dropped by the app (`src/db/url.ts`), TLS still comes
@@ -30,7 +31,12 @@ Without the seed the app still works: barcodes and online search use Open Food F
 
 ## 3. Render: `opennutrition-personal` (Web Service, Docker)
 
-New, Web Service, this repository, branch of your choice. Language **Docker**, Dockerfile path
+Quickest: **New, Blueprint**, this repository. `render.yaml` describes the service below; Render only
+asks for `DATABASE_URL`. Its region (`virginia`) should be the nearest to the Neon database's
+(Neon AWS US East 1 is the same place): change it in `render.yaml` first if Neon is elsewhere (a
+service's region cannot be changed later).
+
+By hand instead: New, Web Service, this repository, branch of your choice. Language **Docker**, Dockerfile path
 `./Dockerfile`, Docker build context `.` (the last stage, `app`, is the one built). No disk needed.
 Health check path: `/api/v1/health`.
 
@@ -38,7 +44,7 @@ Health check path: `/api/v1/health`.
 |---|---|
 | `DATABASE_URL` | the Neon connection string |
 | `DATABASE_POOL_MAX` | `5` |
-| `APP_URL` | `https://opennutrition-personal.onrender.com` (the exact address Render gives the service) |
+| `APP_URL` | leave unset: the app uses the address Render gives the service (`RENDER_EXTERNAL_URL`); set it only for a custom domain |
 | `PORT` | `3000` |
 | `HOSTNAME` | `0.0.0.0` |
 | `TRUST_PROXY` | `true` |
@@ -48,8 +54,9 @@ Health check path: `/api/v1/health`.
 
 `AUTO_MIGRATE=true` is already set by the image: migrations run at every start.
 
-`APP_URL` must be exactly the address in the browser bar: passkeys and the Secure cookie are bound to
-it, so decide it before you create the account. A custom domain later means new passkeys.
+The app's address (`APP_URL`, or Render's own) must be exactly the one in the browser bar: passkeys and
+the Secure cookie are bound to it, so decide it before you create the account. A custom domain later
+means new passkeys.
 
 ### First account
 

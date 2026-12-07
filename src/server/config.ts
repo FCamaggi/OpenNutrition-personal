@@ -8,7 +8,11 @@ const bool = (def: boolean) =>
     .transform((v) => (v === undefined || v === '' ? def : ['1', 'true', 'yes', 'on'].includes(v.toLowerCase())))
 
 const schema = z.object({
-  APP_URL: z.string().default('http://localhost:3000'),
+  /** Without it, the public address Render gives the service (RENDER_EXTERNAL_URL), then localhost. */
+  APP_URL: z
+    .string()
+    .optional()
+    .transform((v) => v || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000'),
   /** WebAuthn relying party for passkeys; defaults to the host in APP_URL. Set it to the shared
    * parent domain to use the same passkeys as openGym on a sibling subdomain. */
   RP_ID: z.string().optional(),

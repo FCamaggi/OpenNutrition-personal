@@ -1,0 +1,31 @@
+# Render Blueprint: New, Blueprint, this repository. Creates the free web service described in
+# docs/RENDER.md. Render asks for DATABASE_URL (the Neon connection string) when it creates it.
+# APP_URL is left out on purpose: the app then uses the address Render gives the service
+# (RENDER_EXTERNAL_URL). Set it only for a custom domain, before anyone creates a passkey.
+services:
+  - type: web
+    name: opennutrition-personal
+    runtime: docker
+    plan: free
+    # As close as possible to the Neon database: every request goes to it. Render has no South
+    # American region; virginia is the nearest to Neon's Sao Paulo, and the same as Neon's US East 1.
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: PORT
+        value: "3000"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "true"
+      - key: OFF_USER_AGENT
+        value: openNutrition/0.3 (self-hosted, personal server)
+      - key: OPENGYM_URL
+        value: https://opengym-web-personal.onrender.com
