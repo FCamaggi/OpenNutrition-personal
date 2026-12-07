@@ -18,6 +18,7 @@ The guide for people using the app is also on [opennutrition.ch/docs](https://op
 | Guide | Read it when |
 |---|---|
 | [Self-hosting](SELF_HOSTING.md) | You are setting up a server. Start here: install, HTTPS, who gets in, updates, troubleshooting |
+| [Render + Neon](RENDER.md) | This personal deployment: free Render web service with a free Neon PostgreSQL, seed from GitHub Actions, linking openGym |
 | [Configuration](CONFIGURATION.md) | You want every setting in `.env` with its default |
 | [Backup and restore](backup-restore.md) | Before every update, and before you need it |
 | [Food data](data-sources.md) | You want more foods, or need to know the licence of each dataset |

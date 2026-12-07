@@ -16,4 +16,10 @@ describe('DATABASE_URL with a raw password', () => {
     expect(safeDatabaseUrl('postgres://u:a%23b@db/x?sslmode=require')).toBe('postgres://u:a%23b@db/x?sslmode=require')
     expect(safeDatabaseUrl('pglite:./data')).toBe('pglite:./data')
   })
+  it('drops libpq-only options that postgres.js would send to the server (Neon)', () => {
+    expect(safeDatabaseUrl('postgresql://u:p@ep-x.neon.tech/neondb?sslmode=require&channel_binding=require')).toBe(
+      'postgresql://u:p@ep-x.neon.tech/neondb?sslmode=require',
+    )
+    expect(safeDatabaseUrl('postgres://u:p@h/db?channel_binding=require')).toBe('postgres://u:p@h/db')
+  })
 })

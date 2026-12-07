@@ -1,0 +1,42 @@
+# One-off jobs against the hosted database (Render free has no shell): migrations and the bundled seed
+# (USDA Foundation foods + NIH supplement labels). Run it by hand from the Actions
+# tab. Needs the repository secret DATABASE_URL (the Neon connection string, see docs/RENDER.md).
+# Safe to run more than once.
+name: Database jobs
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: What to run
+        type: choice
+        options: [seed, migrate]
+        default: seed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-jobs
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_POOL_MAX: '3'
+    steps:
+      - name: Check the secret
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add the repository secret DATABASE_URL (Settings, Secrets and variables, Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run db:migrate
+      - if: inputs.job == 'seed'
+        run: npm run db:seed
