@@ -6,9 +6,9 @@ services:
   - type: web
     name: opennutrition-personal
     runtime: docker
+    branch: main
     plan: free
-    # As close as possible to the Neon database: every request goes to it. Render has no South
-    # American region; virginia is the nearest to Neon's Sao Paulo, and the same as Neon's US East 1.
+    # Same place as the Neon database (AWS US East 1): every request goes to it.
     region: virginia
     dockerfilePath: ./Dockerfile
     dockerContext: .

@@ -1,10 +1,14 @@
-# One-off jobs against the hosted database (Render free has no shell): migrations and the bundled seed
-# (USDA Foundation foods + NIH supplement labels). Run it by hand from the Actions
-# tab. Needs the repository secret DATABASE_URL (the Neon connection string, see docs/RENDER.md).
-# Safe to run more than once.
+# Jobs against the hosted database (Render free has no shell): migrations and the bundled seed
+# (USDA Foundation foods + NIH supplement labels). Runs by itself when a push to main changes the
+# seed data or this file, and by hand from the Actions tab (Database jobs, Run workflow). Needs the
+# repository secret DATABASE_URL (the Neon connection string, see docs/RENDER.md). Safe to run
+# more than once.
 name: Database jobs
 
 on:
+  push:
+    branches: [main]
+    paths: ['seed/**', '.github/workflows/seed.yml']
   workflow_dispatch:
     inputs:
       job:
@@ -38,5 +42,5 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npm run db:migrate
-      - if: inputs.job == 'seed'
+      - if: github.event_name == 'push' || inputs.job == 'seed'
         run: npm run db:seed

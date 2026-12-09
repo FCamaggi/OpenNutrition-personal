@@ -24,8 +24,10 @@ labels) is loaded from GitHub:
 
 1. This repo, Settings, Secrets and variables, Actions, **New repository secret**:
    `DATABASE_URL` = the Neon connection string.
-2. Actions, **Database jobs**, Run workflow, job `seed`. It applies the migrations, then the seed. It is
-   safe to run again (`migrate` only applies migrations; the app does that itself at start anyway).
+2. The **Database jobs** workflow loads it: by itself on a push to `main` that changes `seed/` or the
+   workflow, or by hand: Actions, Database jobs (left column), Run workflow, job `seed`. It applies
+   the migrations, then the seed, and is safe to run again (`migrate` only applies migrations; the
+   app does that itself at start anyway).
 
 Without the seed the app still works: barcodes and online search use Open Food Facts live.
 
@@ -36,7 +38,7 @@ asks for `DATABASE_URL`. Its region (`virginia`) should be the nearest to the Ne
 (Neon AWS US East 1 is the same place): change it in `render.yaml` first if Neon is elsewhere (a
 service's region cannot be changed later).
 
-By hand instead: New, Web Service, this repository, branch of your choice. Language **Docker**, Dockerfile path
+By hand instead: New, Web Service, this repository, branch `main`. Language **Docker**, Dockerfile path
 `./Dockerfile`, Docker build context `.` (the last stage, `app`, is the one built). No disk needed.
 Health check path: `/api/v1/health`.
 
@@ -70,8 +72,8 @@ Optional: `PRIVACY_OPERATOR` / `PRIVACY_CONTACT` for the `/privacy` page, `AI_PR
 
 ## 4. Link openGym
 
-Needs openGym 1.4.5 or later on the openGym side (its Sister apps settings); OpenGym-personal was
-imported at 1.4.2, so update it from upstream first. Until then `OPENGYM_URL` does no harm.
+Needs openGym 1.4.5 or later on the openGym side (its Sister apps settings); OpenGym-personal is
+on 1.4.6.
 
 `OPENGYM_URL` above also allows the openGym web app's origin to call the integration routes
 (`INTEGRATION_ORIGINS` defaults to it). Then:
@@ -93,3 +95,17 @@ needs a shared domain of your own. Details: [integration-opengym.md](integration
   longer. Storage is 0.5 GB, plenty for one person.
 - Meal photos you choose to keep are written to `/data/uploads` in the container and are lost on every
   restart or deploy (the default is to delete them right after the analysis anyway).
+
+## This fork
+
+openNutrition-personal is upstream openNutrition (github.com/DuarteSantos8/openNutrition) plus a
+few changes for this deployment, all on `main` (the only branch; Render deploys it):
+
+- `src/db/url.ts`: drops `channel_binding` and other libpq-only options from `DATABASE_URL`.
+- `src/server/config.ts`: without `APP_URL`, the address Render gives the service.
+- `render.yaml`, this guide, `.github/workflows/seed.yml`.
+- `.github`: `CI` (pushes to `main`, pull requests) and `Database jobs` stay; the upstream Docker
+  publishing and iOS workflows and Dependabot are removed.
+
+Last upstream version merged: 0.3.1 (`2e8d2c7`). To update, merge a newer upstream into `main`;
+migrations run by themselves when Render starts the new version.
