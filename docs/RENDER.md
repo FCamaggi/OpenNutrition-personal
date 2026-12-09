@@ -107,5 +107,5 @@ few changes for this deployment, all on `main` (the only branch; Render deploys 
 - `.github`: `CI` (pushes to `main`, pull requests) and `Database jobs` stay; the upstream Docker
   publishing and iOS workflows and Dependabot are removed.
 
-Last upstream version merged: 0.3.1 (`2e8d2c7`). To update, merge a newer upstream into `main`;
+Last upstream version merged: 0.3.2 (`d49f618`). To update, merge a newer upstream into `main`;
 migrations run by themselves when Render starts the new version.
